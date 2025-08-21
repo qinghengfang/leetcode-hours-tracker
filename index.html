@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeetCode Hours Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0 0 20px 0;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        .stat-box:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+        .stat-label {
+            font-size: 0.875rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 16px 0;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 8px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .progress-text {
+            position: absolute;
+            top: -24px;
+            right: 0;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        .input-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+        input[type="number"] {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            width: 100px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 500;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-decoration: none;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        .btn:disabled:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 24px 0;
+            font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+        .timer-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .timer-status {
+            margin: 16px 0;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .status-running {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .status-paused {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .status-stopped {
+            background: rgba(107, 114, 128, 0.1);
+            color: #4b5563;
+            border: 1px solid rgba(107, 114, 128, 0.2);
+        }
+        .session {
+            padding: 16px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 8px;
+            margin: 6px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        .session:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: #c7d2fe;
+        }
+        .session-date {
+            color: #64748b;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .session-hours {
+            font-weight: 700;
+            color: #1e293b;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 0.95rem;
+        }
+        .sessions-container {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .sessions-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sessions-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+        }
+        .sessions-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .sessions-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin: 20px 0;
+            max-width: 420px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .heatmap-day {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        .heatmap-day:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        .heatmap-day:hover {
+            border-color: #666;
+        }
+        .heatmap-day.level-0 {
+            background: #f8fafc;
+            color: #94a3b8;
+        }
+        .heatmap-day.level-1 {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+        }
+        .heatmap-day.level-2 {
+            background: linear-gradient(135deg, #86efac 0%, #4ade80 100%);
+            color: #14532d;
+        }
+        .heatmap-day.level-3 {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+        .heatmap-day.level-4 {
+            background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+            color: white;
+        }
+        .heatmap-day.other-month {
+            opacity: 0.4;
+            color: #cbd5e1;
+        }
+        .heatmap-day.today {
+            border: 2px solid #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            transform: scale(1.05);
+        }
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #666;
+        }
+        .heatmap-legend-scale {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .heatmap-legend-day {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+        .heatmap-month-title {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .heatmap-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            font-weight: bold;
+            max-width: 350px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .heatmap-content {
+            display: block;
+        }
+        .heatmap-tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 1000;
+            pointer-events: none;
+            transform: translate(-50%, -100%);
+            margin-top: -8px;
+            white-space: nowrap;
+        }
+        .heatmap-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 4px solid transparent;
+            border-top-color: #333;
+        }
+        
+        .problem-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            transition: all 0.2s ease;
+        }
+        .problem-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-1px);
+        }
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+        .problem-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+            flex: 1;
+        }
+        .problem-difficulty {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+        .difficulty-easy {
+            background: rgba(34, 197, 94, 0.1);
+            color: #166534;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        .difficulty-medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .difficulty-hard {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .problem-description {
+            color: #64748b;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin: 0 0 16px 0;
+        }
+        .problem-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .problem-status {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-align: center;
+        }
+        .status-solved {
+            background: rgba(34, 197, 94, 0.1);
+            color: #166534;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        .status-pending {
+            background: rgba(148, 163, 184, 0.1);
+            color: #475569;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1>🧠 LeetCode Hours Tracker</h1>
+            <p class="subtitle">Track your coding journey and build consistent study habits</p>
+        </div>
+        
+        <div class="grid">
+            <div class="card">
+                <h2 class="card-title">📊 Progress Overview</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalHours">0</div>
+                        <div class="stat-label">Total Hours</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="remainingHours">100</div>
+                        <div class="stat-label">Hours to Goal</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+                <div style="text-align: center; margin-top: 16px;">
+                    <button class="btn btn-success" onclick="manualCheckin()" style="padding: 10px 24px;">✅ Check In Today</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">⏱️ Study Timer</h2>
+                <div style="text-align: center;">
+                    <div class="timer-display" id="timerDisplay">00:00:00</div>
+                    <div class="timer-status" id="timerStatus">
+                        <span class="status-stopped">Ready to start</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 20px;">
+                        <button class="btn btn-success" id="startBtn" onclick="startTimer()">▶️ Start</button>
+                        <button class="btn btn-secondary" id="pauseBtn" onclick="pauseTimer()" disabled>⏸️ Pause</button>
+                        <button class="btn btn-danger" id="stopBtn" onclick="stopTimer()" disabled>⏹️ Stop</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">✏️ Manual Entry</h2>
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <label for="hoursInput" style="font-weight: 600; color: #374151; min-width: 50px;">Hours:</label>
+                    <input type="number" id="hoursInput" min="0" max="24" step="0.5" value="1" style="flex: 1; max-width: 120px;">
+                    <button class="btn btn-primary" onclick="addHours()" style="flex-shrink: 0;">📚 Add Hours</button>
+                </div>
+                <div style="text-align: center; font-size: 0.875rem; color: #64748b;">
+                    Enter study time manually when not using the timer
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2 class="card-title">🎯 Today's Challenge</h2>
+                <div style="display: grid; gap: 16px;">
+                    <div id="dailyProblem1" class="problem-card">
+                        <div class="problem-header">
+                            <h3 class="problem-title" id="problemTitle1">Loading...</h3>
+                            <span class="problem-difficulty" id="problemDifficulty1"></span>
+                        </div>
+                        <p class="problem-description" id="problemDescription1">Loading today's first recommended problem...</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <a class="btn btn-primary" id="problemLink1" href="#" target="_blank">🔗 Solve #1</a>
+                            <button class="btn btn-success" id="markSolvedBtn1" onclick="markProblemSolved(1)">✅ Mark Solved</button>
+                        </div>
+                        <div class="problem-status" id="problemStatus1"></div>
+                    </div>
+                    
+                    <div id="dailyProblem2" class="problem-card">
+                        <div class="problem-header">
+                            <h3 class="problem-title" id="problemTitle2">Loading...</h3>
+                            <span class="problem-difficulty" id="problemDifficulty2"></span>
+                        </div>
+                        <p class="problem-description" id="problemDescription2">Loading today's second recommended problem...</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <a class="btn btn-primary" id="problemLink2" href="#" target="_blank">🔗 Solve #2</a>
+                            <button class="btn btn-success" id="markSolvedBtn2" onclick="markProblemSolved(2)">✅ Mark Solved</button>
+                        </div>
+                        <div class="problem-status" id="problemStatus2"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">⚙️ Settings & Data</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <button class="btn btn-secondary" onclick="setNewGoal()">🎯 Set Goal</button>
+                    <button class="btn btn-secondary" onclick="exportData()">📤 Export</button>
+                    <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display: none;">
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📥 Import</button>
+                    <button class="btn btn-danger" onclick="resetProgress()">🗑️ Reset</button>
+                </div>
+            </div>
+        </div>
+
+            <div class="card">
+                <h2 class="card-title">📅 This Month's Activity</h2>
+                <div class="heatmap-month-title" id="heatmapMonthTitle"></div>
+                <div class="heatmap-content">
+                    <div class="heatmap-weekdays">
+                        <div>Sun</div>
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div>Sat</div>
+                    </div>
+                    <div class="heatmap-grid" id="heatmapGrid"></div>
+                </div>
+                <div class="heatmap-legend">
+                    <span style="font-size: 0.875rem; color: #64748b;">No activity</span>
+                    <div class="heatmap-legend-scale">
+                        <div class="heatmap-legend-day level-0"></div>
+                        <div class="heatmap-legend-day level-1"></div>
+                        <div class="heatmap-legend-day level-2"></div>
+                        <div class="heatmap-legend-day level-3"></div>
+                        <div class="heatmap-legend-day level-4"></div>
+                    </div>
+                    <span style="font-size: 0.875rem; color: #64748b;">High activity</span>
+                </div>
+                <div style="text-align: center; margin-top: 12px; font-size: 0.75rem; color: #94a3b8;">
+                    ✅ Auto check-in when using timer or adding hours
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2 class="card-title">📈 Quick Stats</h2>
+                <div style="display: grid; gap: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <span style="color: #64748b; font-size: 0.875rem;">This Month</span>
+                        <span style="font-weight: 600; color: #1e293b;" id="thisMonthHours">0 hours</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <span style="color: #64748b; font-size: 0.875rem;">Average/Day</span>
+                        <span style="font-weight: 600; color: #1e293b;" id="averageHours">0 hours</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <span style="color: #64748b; font-size: 0.875rem;">Days Active</span>
+                        <span style="font-weight: 600; color: #1e293b;" id="activeDays">0 days</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">📝 Recent Sessions</h2>
+                <div class="sessions-container">
+                    <div id="sessionsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

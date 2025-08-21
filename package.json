@@ -1,0 +1,12 @@
+{
+  "name": "leetcode-hours-tracker",
+  "version": "1.0.0",
+  "description": "Simple tracker for LeetCode study hours with 100-hour goal",
+  "main": "index.html",
+  "scripts": {
+    "start": "open index.html"
+  },
+  "keywords": ["leetcode", "tracker", "hours", "study"],
+  "author": "",
+  "license": "MIT"
+}
