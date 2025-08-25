@@ -26,7 +26,7 @@ A beautiful, interactive web application to track your LeetCode study hours and 
 ### Quick Start (Recommended)
 1. **Clone or Download**: Get the project files
    ```bash
-   git clone https://github.com/yourusername/leetcode-hours-tracker.git
+   git clone https://github.com/qinghengfang/leetcode-hours-tracker.git
    cd leetcode-hours-tracker
    ```
 2. **Open in Browser**: Simply open `index.html` in any modern web browser

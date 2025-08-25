@@ -21,15 +21,15 @@
     "goals",
     "productivity"
   ],
-  "author": "Your Name",
+  "author": "qinghengfang",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/leetcode-hours-tracker.git"
+    "url": "https://github.com/qinghengfang/leetcode-hours-tracker.git"
   },
-  "homepage": "https://github.com/yourusername/leetcode-hours-tracker#readme",
+  "homepage": "https://github.com/qinghengfang/leetcode-hours-tracker#readme",
   "bugs": {
-    "url": "https://github.com/yourusername/leetcode-hours-tracker/issues"
+    "url": "https://github.com/qinghengfang/leetcode-hours-tracker/issues"
   },
   "engines": {
     "node": ">=10.0.0"
