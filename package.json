@@ -1,12 +1,37 @@
 {
   "name": "leetcode-hours-tracker",
   "version": "1.0.0",
-  "description": "Simple tracker for LeetCode study hours with 100-hour goal",
+  "description": "A beautiful, interactive web application to track your LeetCode study hours and build consistent coding habits",
   "main": "index.html",
   "scripts": {
-    "start": "open index.html"
+    "start": "open index.html",
+    "serve": "python3 -m http.server 3000 || python -m SimpleHTTPServer 3000"
   },
-  "keywords": ["leetcode", "tracker", "hours", "study"],
-  "author": "",
-  "license": "MIT"
+  "keywords": [
+    "leetcode",
+    "tracker", 
+    "hours",
+    "study",
+    "coding",
+    "practice",
+    "timer",
+    "progress",
+    "heatmap",
+    "streak",
+    "goals",
+    "productivity"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/leetcode-hours-tracker.git"
+  },
+  "homepage": "https://github.com/yourusername/leetcode-hours-tracker#readme",
+  "bugs": {
+    "url": "https://github.com/yourusername/leetcode-hours-tracker/issues"
+  },
+  "engines": {
+    "node": ">=10.0.0"
+  }
 }

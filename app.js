@@ -240,6 +240,7 @@ class LeetCodeTracker {
         this.updateStreakDisplay();
         this.updateQuickStats();
         this.updateCheckinButton();
+        this.updateWeeklyChart();
     }
 
     updateStreakDisplay() {
@@ -393,6 +394,84 @@ class LeetCodeTracker {
             checkinBtn.style.opacity = '1';
         }
     }
+
+    updateWeeklyChart() {
+        const chartBars = document.getElementById('weeklyChartBars');
+        if (!chartBars) return;
+
+        const dailyHours = this.getDailyHours();
+        const today = new Date();
+        const weekData = [];
+        
+        // Get current week (Sunday to Saturday)
+        const startOfWeek = new Date(today);
+        startOfWeek.setDate(today.getDate() - today.getDay()); // Sunday
+        
+        for (let i = 0; i < 7; i++) {
+            const date = new Date(startOfWeek);
+            date.setDate(startOfWeek.getDate() + i);
+            const dateStr = this.getLocalDateString(date);
+            const hours = dailyHours[dateStr] || 0;
+            const dayName = date.toLocaleDateString('en', { weekday: 'short' });
+            const isToday = dateStr === this.getLocalDateString(today);
+            
+            weekData.push({
+                date: dateStr,
+                hours: hours,
+                dayName: dayName,
+                isToday: isToday
+            });
+        }
+        
+        // Calculate stats
+        const totalHours = weekData.reduce((sum, day) => sum + day.hours, 0);
+        const avgHours = totalHours / 7;
+        const maxHours = Math.max(...weekData.map(d => d.hours), 0.1);
+        const bestHours = Math.max(...weekData.map(d => d.hours));
+        
+        // Update stats
+        document.getElementById('weeklyTotal').textContent = `${totalHours.toFixed(1)}h`;
+        document.getElementById('weeklyAverage').textContent = `${avgHours.toFixed(1)}h`;
+        document.getElementById('weeklyBest').textContent = `${bestHours.toFixed(1)}h`;
+        
+        // Clear previous chart
+        chartBars.innerHTML = '';
+        
+        // Create bars
+        weekData.forEach((day) => {
+            const barHeight = Math.max((day.hours / maxHours) * 140, 4);
+            
+            const barContainer = document.createElement('div');
+            barContainer.className = 'chart-bar';
+            
+            const barVisual = document.createElement('div');
+            barVisual.className = 'bar-visual';
+            barVisual.style.height = `${barHeight}px`;
+            
+            // Special styling for today
+            if (day.isToday) {
+                barVisual.style.background = 'linear-gradient(135deg, #e67e22 0%, #f39c12 100%)';
+            }
+            
+            const value = document.createElement('div');
+            value.className = 'chart-value';
+            value.textContent = day.hours > 0 ? `${day.hours.toFixed(1)}h` : '0h';
+            barVisual.appendChild(value);
+            
+            const label = document.createElement('div');
+            label.className = 'chart-label';
+            label.textContent = day.dayName;
+            if (day.isToday) {
+                label.style.color = '#e67e22';
+                label.style.fontWeight = '700';
+            }
+            
+            barContainer.appendChild(barVisual);
+            barContainer.appendChild(label);
+            chartBars.appendChild(barContainer);
+        });
+    }
+
 
     reset() {
         if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
